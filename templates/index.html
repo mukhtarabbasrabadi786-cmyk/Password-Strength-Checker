@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full-Stack Password Checker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1e1e24;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #2a2a35;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 { text-align: center; color: #4dabf7; margin-bottom: 20px;}
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 2px solid #444;
+            border-radius: 6px;
+            background: #333;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: #4dabf7; }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background: #1a1a24;
+            display: none;
+        }
+        .score { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
+        .feedback-list { margin-top: 10px; padding-left: 20px; color: #ff8787; font-size: 14px;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Password Checker (Flask)</h2>
+    <input type="password" id="pwdInput" placeholder="Apna password type karein...">
+    
+    <div class="result-box" id="resultBox">
+        <div class="score" id="scoreText">Score: 0/5</div>
+        <div id="statusText">Status: -</div>
+        <ul class="feedback-list" id="feedbackList"></ul>
+    </div>
+</div>
+
+<script>
+    const pwdInput = document.getElementById('pwdInput');
+    const resultBox = document.getElementById('resultBox');
+    const scoreText = document.getElementById('scoreText');
+    const statusText = document.getElementById('statusText');
+    const feedbackList = document.getElementById('feedbackList');
+
+    pwdInput.addEventListener('input', async () => {
+        const password = pwdInput.value;
+        if(password.length === 0) {
+            resultBox.style.display = 'none';
+            return;
+        }
+        const response = await fetch('/check-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: password })
+        });
+        const data = await response.json();
+        resultBox.style.display = 'block';
+        scoreText.textContent = `Password Score: ${data.score}/5`;
+        statusText.textContent = `Status: ${data.status}`;
+        statusText.style.color = data.color;
+        feedbackList.innerHTML = '';
+        data.feedback.forEach(msg => {
+            const li = document.createElement('li');
+            li.textContent = msg;
+            feedbackList.appendChild(li);
+        });
+    });
+</script>
+</body>
+</html>
